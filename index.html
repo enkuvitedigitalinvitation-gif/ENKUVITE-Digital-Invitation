@@ -17,7 +17,7 @@
 <style>
 /* ENKUVITE ዕንቁ ቫይት — colours are overridden by data/invitation.json → theme */
 :root{
-  --bg:#0f1f1c; --surface:#172b27; --ink:#f6f0e4; --muted:#b9c4bc; --accent:#d4af62; --door:#12342d;
+  --bg:#2b0911; --surface:#47121f; --ink:#fff5ef; --muted:#e8cac6; --accent:#e9bd72; --door:#7a1126;
   --display:"Cormorant Garamond","Noto Serif Ethiopic",serif;
   --body:"Jost","Noto Sans Ethiopic",system-ui,sans-serif;
 }
@@ -169,7 +169,7 @@ body{background:transparent}
 /* ---------- Opening words emerge one after another ---------- */
 .hero{place-items:center;overflow:visible}
 .hero-text{animation:none;text-shadow:0 2px 4px #000,0 3px 22px #000}
-.hero-text::before{content:"";position:absolute;inset:0 -15vw;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--bg) 80%,transparent),transparent)}
+.hero-text::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--bg) 80%,transparent),transparent)}
 .hero-text>*{animation:emerge 1.8s cubic-bezier(.2,.8,.2,1) both}
 .hero-text>:nth-child(2){animation-delay:.7s}
 .hero-text>:nth-child(3){animation-delay:1.5s}
@@ -208,6 +208,26 @@ body{background:transparent}
 
 @media(max-width:520px){.photos{columns:2 110px}#volume{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important;scroll-behavior:auto!important}.reveal,#main>.panel,.panel>*{opacity:1;transform:none;filter:none;translate:0 0}}
+
+#bg canvas{z-index:2;pointer-events:none}
+
+/* ---------- Gallery: scattered wedding collage ---------- */
+.photos{columns:auto;display:grid;grid-template-columns:repeat(6,1fr);gap:26px 0;align-items:start;max-width:620px;margin:auto}
+.photos button{position:relative;margin:0;padding:7px;overflow:visible;background:#fffaf2;border-radius:4px;box-shadow:0 16px 34px #0009;transition:opacity 1s,transform 1.1s cubic-bezier(.2,.8,.2,1),rotate .5s,scale .5s}
+.photos button img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.photos button:hover,.photos button:focus-visible{rotate:0deg;scale:1.04;z-index:3}
+.photos button:hover img{transform:none}
+.photos button.reveal:not(.in){transform:translateX(-60px) scale(.85)}
+.photos button.reveal:nth-child(odd):not(.in){transform:translateX(60px) scale(.85)}
+.photos button:nth-child(6n+1){grid-column:1/-1;justify-self:center;width:80%;aspect-ratio:3/4;border-radius:999px 999px 14px 14px;background:linear-gradient(135deg,#fbe7b5,var(--accent),#9c7432)}
+.photos button:nth-child(6n+2){grid-column:1/5;aspect-ratio:4/5;rotate:-6deg;padding-bottom:34px}
+.photos button:nth-child(6n+3){grid-column:4/7;aspect-ratio:3/4;rotate:7deg;margin:84px 0 0 -14px;z-index:1;padding-bottom:30px}
+.photos button:nth-child(6n+4){grid-column:1/5;aspect-ratio:1;border-radius:50%;background:var(--accent);padding:5px;width:94%}
+.photos button:nth-child(6n+5){grid-column:4/7;aspect-ratio:2/3;border-radius:50%;background:var(--accent);padding:5px;margin:90px 0 0 -8px;z-index:1}
+.photos button:nth-child(6n){grid-column:1/-1;justify-self:center;width:94%;aspect-ratio:4/3;rotate:-2deg;padding-bottom:36px}
+.photos button:is(:nth-child(6n+2),:nth-child(6n+3),:nth-child(6n))::after{content:attr(data-caption);position:absolute;left:4px;right:4px;bottom:3px;color:#6d1022;font:italic 500 .95rem/1.7 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#main>#gallery{overflow:clip}
+@media(max-width:520px){.photos{gap:20px 0}.photos button{margin-bottom:0}}
 </style>
 </head>
 <body class="locked">
@@ -315,9 +335,9 @@ body{background:transparent}
   "brand": "ENKUVITE ዕንቁ ቫይት",
   "contact": "0939437332",
   "card": { "image": "assets/card/card.jpg" },
-  "theme": { "background": "#0f1f1c", "surface": "#172b27", "text": "#f6f0e4", "muted": "#b9c4bc", "accent": "#d4af62", "door": "#12342d" },
+  "theme": { "background": "#2b0911", "surface": "#47121f", "text": "#fff5ef", "muted": "#e8cac6", "accent": "#e9bd72", "door": "#7a1126" },
   "cover": { "eyebrow": "Together with our families", "subtitle": "invite you to celebrate our wedding" },
-  "background": { "type": "auto", "folder": "assets/whole-background", "dim": 0.4 },
+  "background": { "type": "auto", "folder": "assets/whole-background", "animation": true, "dim": 0.35 },
   "hero": { "eyebrow": "We are getting married", "image": "assets/gallery/photo1.jpg" },
   "music": { "src": "assets/audio/music.mp3" },
   "welcome": {
@@ -362,6 +382,7 @@ body{background:transparent}
 }
 </script>
 
+<script src="assets/event/event.js"></script>
 <script>
 /* ENKUVITE — printable invitation card (5×7 in at 300 dpi) and PNG / PDF export. */
 'use strict';
@@ -614,9 +635,9 @@ function render(cfg, L) {
   const place = ev.mapQuery || [ev.venue, ev.address].filter(Boolean).join(', ');
   const link = safeUrl(ev.mapUrl) || (place && 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place));
   set('mapLink', link ? L.map : ''); if (link) $('#mapLink').href = link;
-  if (place && ev.showMap !== false) $('#map').append(el('iframe', {
+  if ((place || ev.mapEmbed) && ev.showMap !== false) $('#map').append(el('iframe', {
     title: L.venue, loading: 'lazy', referrerPolicy: 'no-referrer-when-downgrade',
-    src: `https://maps.google.com/maps?q=${encodeURIComponent(place)}&z=15&output=embed`
+    src: ev.mapEmbed || `https://maps.google.com/maps?q=${encodeURIComponent(place)}&z=16&output=embed`
   }));
   (ev.program || []).forEach(p => $('#program').append(
     el('li', { className: 'reveal' }, el('time', { textContent: p.time || '' }), el('span', { textContent: p.title }))));
@@ -667,47 +688,89 @@ function videoNode(v) {
   return fig;
 }
 
-/* ---------- Whole-site background ---------- */
+/* ---------- Whole-site background: video or photo, with the flowers over it ---------- */
 function setupBackground(cfg) {
   const b = cfg.background || {}, box = $('#bg'), type = b.type || 'auto';
   const folder = (b.folder || 'assets/whole-background').replace(/\/$/, '');
-  const dim = b.dim ?? 0.4;
-  const videoSrc = safeUrl(`${folder}/site-video.mp4`), photoSrc = safeUrl(`${folder}/site-photo.jpg`);
-  const show = (node, shade) => { box.style.setProperty('--dim', shade); box.replaceChildren(node); };
-
-  const animation = () => {
-    const script = el('script', { src: safeUrl(`${folder}/site-animation.js`) });
-    script.onload = () => {
-      const canvas = el('canvas');
-      show(canvas, 0);
-      const color = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-      try { window.siteAnimation(canvas, color, reducedMotion); } catch (err) { console.error(err); canvas.remove(); }
-    };
-    document.body.append(script); /* if it is missing, the plain colour background stays */
-  };
+  box.style.setProperty('--dim', b.dim ?? 0.35);
+  const file = name => safeUrl(`${folder}/${name}`);
 
   const photo = () => {
     const img = el('img', { alt: '' });
-    img.onload = () => show(img, dim);
-    img.onerror = animation;
-    img.src = photoSrc;
+    img.onload = () => box.prepend(img);
+    img.src = file('site-photo.jpg'); /* if missing, the plain colour stays */
   };
-
   const video = () => {
     const v = el('video', { muted: true, defaultMuted: true, loop: true, autoplay: true, playsInline: true });
     v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-    v.onerror = photo; /* no video file: try the photo */
-    v.src = videoSrc;
-    show(v, dim);
+    v.onerror = () => { v.remove(); photo(); };
+    v.src = file('site-video.mp4');
+    box.prepend(v);
     const play = () => v.play().catch(() => {});
     play();
     document.addEventListener('click', play, { once: true });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) play(); });
   };
+  if (type === 'photo' || reducedMotion) photo(); else video();
 
-  if (type === 'animation') animation();
-  else if (type === 'photo' || reducedMotion) photo();
-  else video();
+  if (b.animation === false) return;
+  const script = el('script', { src: file('site-animation.js') });
+  script.onload = () => {
+    const canvas = el('canvas');
+    box.append(canvas);
+    try { window.siteAnimation(canvas, '', reducedMotion); } catch (err) { console.error(err); canvas.remove(); }
+  };
+  document.body.append(script);
+}
+
+/* ---------- Date and location from assets/event/event.js ---------- */
+function applyEventFile(cfg) {
+  const s = window.eventSettings, ev = cfg.event;
+  if (!s) return;
+  if (s.date) {
+    const d = String(s.date).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    const t = String(s.time || '12:00 PM').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?$/i);
+    const check = d && new Date(Date.UTC(+d[3], d[1] - 1, +d[2]));
+    if (!d || !t || check.getUTCMonth() !== d[1] - 1 || +t[2] > 59 || (t[3] ? +t[1] < 1 || +t[1] > 12 : +t[1] > 23))
+      throw new Error('In assets/event/event.js write date as month/day/year (01/23/2027) and time like 2:00 PM.');
+    const hour = t[3] ? (+t[1] % 12) + (t[3].toLowerCase() === 'p' ? 12 : 0) : +t[1];
+    const two = n => String(n).padStart(2, '0');
+    ev.start = `${d[3]}-${two(d[1])}-${two(d[2])}T${two(hour)}:${t[2] || '00'}:00+03:00`;
+    ev.end = new Date(new Date(ev.start).getTime() + 6 * 3600e3).toISOString();
+    ev.timeZone = 'Africa/Addis_Ababa'; ev.dateText = ''; ev.timeText = '';
+  }
+  if (s.venue !== undefined) ev.venue = s.venue;
+  if (s.address !== undefined) ev.address = s.address;
+  Object.assign(ev, readLocation(s.mapLink, [ev.venue, ev.address].filter(Boolean).join(', ')));
+}
+
+/* Turns a pasted Google Maps address, embed code or coordinates into a map. */
+function readLocation(input, fallback) {
+  let text = String(input || '').trim();
+  const result = { mapQuery: fallback, mapUrl: '', mapEmbed: '' };
+  if (!text) return result;
+  const frame = text.match(/src=["']([^"']+)["']/i);
+  if (frame) text = frame[1];
+  if (/^https:\/\/(www\.)?google\.[a-z.]+\/maps\/embed\?/i.test(text)) { result.mapEmbed = text; return result; }
+  let plain = text;
+  try { plain = decodeURIComponent(text); } catch { /* keep as typed */ }
+  const num = '(-?\\d{1,3}\\.\\d+)';
+  const point = plain.match(new RegExp(`!3d${num}!4d${num}`))
+    || plain.match(new RegExp(`[?&](?:q|query|ll|destination)=(?:loc:)?${num},[\\s+]*${num}`))
+    || plain.match(new RegExp(`@${num},${num}`))
+    || plain.match(new RegExp(`^${num}\\s*,\\s*${num}$`));
+  const isLink = /^https?:\/\//i.test(text);
+  if (isLink) result.mapUrl = text;
+  if (point) {
+    result.mapQuery = `${point[1]},${point[2]}`;
+    if (!isLink) result.mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + result.mapQuery;
+  } else {
+    const name = plain.match(/\/maps\/(?:place|search)\/([^/@?]+)/) || plain.match(/[?&](?:q|query)=([^&]+)/);
+    if (name) result.mapQuery = name[1].replace(/\+/g, ' ');
+    else if (!isLink) result.mapQuery = text;
+    else console.warn('This map link hides the position. Paste the long Google Maps address instead.');
+  }
+  return result;
 }
 
 /* ---------- Music ---------- */
@@ -887,6 +950,7 @@ async function setupCard(cfg, f, theme, L) {
   try {
     console.log("ENKUVITE: Starting initialization...");
     const cfg = await load();
+    applyEventFile(cfg);
     const L = { ...LABELS, ...cfg.labels };
     const theme = applyTheme(cfg.theme);
     setupNav(L);
