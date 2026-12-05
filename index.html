@@ -8,7 +8,7 @@
 <meta property="og:title" content="Selam &amp; Dawit · Wedding Celebration">
 <meta property="og:description" content="invite you to celebrate our wedding">
 <!-- FIXED: Open Graph images require absolute paths on GitHub Pages -->
-<meta property="og:image" content="https://enkuvitedigitalinvitation-gif.github.io/ENKUVITE-Digital-Invitation/assets/background/background.jpg">
+<meta property="og:image" content="https://enkuvitedigitalinvitation-gif.github.io/ENKUVITE-Digital-Invitation/assets/gallery/photo1.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M8 5h16l6 8-14 15L2 13z' fill='%23d4af62'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -168,7 +168,8 @@ body{background:transparent}
 
 /* ---------- Opening words emerge one after another ---------- */
 .hero{place-items:center;overflow:visible}
-.hero-text{animation:none;text-shadow:0 3px 18px #000c}
+.hero-text{animation:none;text-shadow:0 2px 4px #000,0 3px 22px #000}
+.hero-text::before{content:"";position:absolute;inset:0 -15vw;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--bg) 80%,transparent),transparent)}
 .hero-text>*{animation:emerge 1.8s cubic-bezier(.2,.8,.2,1) both}
 .hero-text>:nth-child(2){animation-delay:.7s}
 .hero-text>:nth-child(3){animation-delay:1.5s}
@@ -178,7 +179,7 @@ body{background:transparent}
 
 /* ---------- Framed panels that emerge while scrolling ---------- */
 #main>section,#main>footer{position:relative;width:calc(100% - 56px);max-width:660px;margin:0 auto 38vh;padding:3.2rem 1.4rem 2.6rem;text-align:center;
-  background:color-mix(in srgb,var(--bg) 74%,transparent);border:1px solid var(--accent);border-radius:20px;
+  background:color-mix(in srgb,var(--bg) 85%,transparent);border:1px solid var(--accent);border-radius:20px;
   box-shadow:0 0 34px color-mix(in srgb,var(--accent) 30%,transparent),0 24px 60px #0008;scroll-margin-top:24px}
 #main>#gallery{max-width:860px}
 #main>section::before,#main>footer::before{content:"";position:absolute;inset:7px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:14px;pointer-events:none}
@@ -316,8 +317,8 @@ body{background:transparent}
   "card": { "image": "assets/card/card.jpg" },
   "theme": { "background": "#0f1f1c", "surface": "#172b27", "text": "#f6f0e4", "muted": "#b9c4bc", "accent": "#d4af62", "door": "#12342d" },
   "cover": { "eyebrow": "Together with our families", "subtitle": "invite you to celebrate our wedding" },
-  "background": { "type": "video", "src": "assets/background/background.mp4", "poster": "assets/background/background.jpg", "dim": 0.45 },
-  "hero": { "eyebrow": "We are getting married", "image": "assets/background/background.jpg" },
+  "background": { "type": "auto", "folder": "assets/whole-background", "dim": 0.4 },
+  "hero": { "eyebrow": "We are getting married", "image": "assets/gallery/photo1.jpg" },
   "music": { "src": "assets/audio/music.mp3" },
   "welcome": {
     "title": "Welcome",
@@ -336,7 +337,7 @@ body{background:transparent}
     { "src": "assets/gallery/photo6.jpg", "caption": "Forever" }
   ],
   "videos": [
-    { "src": "assets/videos/invitation.mp4", "poster": "assets/gallery/photo2.jpg", "caption": "A short message for you" }
+    { "src": "assets/film/film.mp4", "poster": "assets/gallery/photo2.jpg", "caption": "A short message for you" }
   ],
   "event": {
     "title": "Wedding Celebration",
@@ -668,51 +669,45 @@ function videoNode(v) {
 
 /* ---------- Whole-site background ---------- */
 function setupBackground(cfg) {
-  const b = cfg.background || {}, box = $('#bg');
-  box.style.setProperty('--dim', b.dim ?? 0.5);
-  const poster = safeUrl(b.poster || cfg.hero?.image);
+  const b = cfg.background || {}, box = $('#bg'), type = b.type || 'auto';
+  const folder = (b.folder || 'assets/whole-background').replace(/\/$/, '');
+  const dim = b.dim ?? 0.4;
+  const videoSrc = safeUrl(`${folder}/site-video.mp4`), photoSrc = safeUrl(`${folder}/site-photo.jpg`);
+  const show = (node, shade) => { box.style.setProperty('--dim', shade); box.replaceChildren(node); };
 
-  const sparks = () => {
-    const c = el('canvas'), g = c.getContext('2d');
-    box.replaceChildren(c);
-    const color = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-    const dots = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.5, v: .01 + Math.random() * .03 }));
-    const frame = t => {
-      if (c.width !== c.clientWidth || c.height !== c.clientHeight) { c.width = c.clientWidth; c.height = c.clientHeight; }
-      g.clearRect(0, 0, c.width, c.height);
-      g.fillStyle = color; g.shadowColor = color; g.shadowBlur = 12;
-      for (const d of dots) {
-        const y = ((d.y - t / 1000 * d.v) % 1 + 1) % 1;
-        g.globalAlpha = .45 + .45 * Math.sin(t / 700 + d.x * 20);
-        g.beginPath(); g.arc(d.x * c.width, y * c.height, d.r, 0, 7); g.fill();
-      }
-      if (!reducedMotion) requestAnimationFrame(frame);
+  const animation = () => {
+    const script = el('script', { src: safeUrl(`${folder}/site-animation.js`) });
+    script.onload = () => {
+      const canvas = el('canvas');
+      show(canvas, 0);
+      const color = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+      try { window.siteAnimation(canvas, color, reducedMotion); } catch (err) { console.error(err); canvas.remove(); }
     };
-    requestAnimationFrame(frame);
-    box.style.setProperty('--dim', 0);
+    document.body.append(script); /* if it is missing, the plain colour background stays */
   };
 
-  const photo = src => {
-    if (!src) return sparks();
+  const photo = () => {
     const img = el('img', { alt: '' });
-    img.onerror = sparks;
-    img.src = src;
-    box.replaceChildren(img);
+    img.onload = () => show(img, dim);
+    img.onerror = animation;
+    img.src = photoSrc;
   };
 
-  if (b.type === 'video' && safeUrl(b.src) && !reducedMotion) {
-    const v = el('video', { muted: true, defaultMuted: true, loop: true, autoplay: true, playsInline: true, poster });
+  const video = () => {
+    const v = el('video', { muted: true, defaultMuted: true, loop: true, autoplay: true, playsInline: true });
     v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-    v.onerror = () => photo(poster); /* missing video: fall back to the photo */
-    v.src = safeUrl(b.src);
-    box.replaceChildren(v);
+    v.onerror = photo; /* no video file: try the photo */
+    v.src = videoSrc;
+    show(v, dim);
     const play = () => v.play().catch(() => {});
     play();
     document.addEventListener('click', play, { once: true });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) play(); });
-  } else if (b.type === 'video') photo(poster);
-  else if (b.type === 'photo') photo(safeUrl(b.src) || poster);
-  else sparks();
+  };
+
+  if (type === 'animation') animation();
+  else if (type === 'photo' || reducedMotion) photo();
+  else video();
 }
 
 /* ---------- Music ---------- */
