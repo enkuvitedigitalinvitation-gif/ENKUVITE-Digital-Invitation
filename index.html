@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Link preview: edit these for each customer. og:image needs the full https:// address. -->
 <title>Selam &amp; Dawit · Wedding Celebration</title>
 <meta name="description" content="invite you to celebrate our wedding">
 <meta property="og:title" content="Selam &amp; Dawit · Wedding Celebration">
 <meta property="og:description" content="invite you to celebrate our wedding">
-<meta property="og:image" content="assets/images/hero.jpg">
+<!-- FIXED: Open Graph images require absolute paths on GitHub Pages -->
+<meta property="og:image" content="https://enkuvitedigitalinvitation-gif.github.io/ENKUVITE-Digital-Invitation/assets/images/hero.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M8 5h16l6 8-14 15L2 13z' fill='%23d4af62'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -766,8 +766,10 @@ async function setupCard(cfg, f, theme, L) {
   } catch (err) { console.error(err); toast(L.cardError); }
 }
 
+// FIXED: Added robust error handling so the page doesn't get stuck on the loader if something fails.
 (async function init() {
   try {
+    console.log("ENKUVITE: Starting initialization...");
     const cfg = await load();
     const L = { ...LABELS, ...cfg.labels };
     const theme = applyTheme(cfg.theme);
@@ -780,9 +782,13 @@ async function setupCard(cfg, f, theme, L) {
     $('#cover').hidden = false;
     $('#loader').hidden = true;
     setupCard(cfg, f, theme, L);
+    console.log("ENKUVITE: Initialization complete.");
   } catch (err) {
-    console.error(err);
-    $('#loaderText').textContent = 'This invitation could not be loaded. ' + err.message;
+    console.error("ENKUVITE Initialization Error:", err);
+    const loaderText = $('#loaderText');
+    if (loaderText) {
+      loaderText.innerHTML = `<span style="color:#ff6b6b;font-weight:bold;">Setup Error</span><br><small style="font-size:0.8em;">${err.message}</small><br><br><small style="font-size:0.7em;opacity:0.7;">Check the browser console (F12) for more details.</small>`;
+    }
   }
 })();
 </script>
