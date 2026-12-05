@@ -8,7 +8,7 @@
 <meta property="og:title" content="Selam &amp; Dawit · Wedding Celebration">
 <meta property="og:description" content="invite you to celebrate our wedding">
 <!-- FIXED: Open Graph images require absolute paths on GitHub Pages -->
-<meta property="og:image" content="https://enkuvitedigitalinvitation-gif.github.io/ENKUVITE-Digital-Invitation/assets/images/hero.jpg">
+<meta property="og:image" content="https://enkuvitedigitalinvitation-gif.github.io/ENKUVITE-Digital-Invitation/assets/background/background.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M8 5h16l6 8-14 15L2 13z' fill='%23d4af62'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -131,6 +131,7 @@ figcaption{margin-top:.8rem;color:var(--muted)}
 footer{text-align:center;padding:4rem 20px 8rem;background:var(--surface)}
 footer .names{font-size:2.2rem}
 .brand{margin-top:2rem;color:var(--muted);font-size:.9rem}
+.phone{margin-top:1rem}
 
 /* ---------- Music player ---------- */
 #player{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:25;display:flex;flex-direction:row-reverse;align-items:center;gap:10px;padding:5px;border:1px solid var(--accent);border-radius:99px;background:var(--bg)}
@@ -311,12 +312,13 @@ body{background:transparent}
   "names": "Selam & Dawit",
   "fileName": "selam-dawit-invitation",
   "brand": "ENKUVITE ዕንቁ ቫይት",
-  "contact": "",
+  "contact": "0939437332",
+  "card": { "image": "assets/card/card.jpg" },
   "theme": { "background": "#0f1f1c", "surface": "#172b27", "text": "#f6f0e4", "muted": "#b9c4bc", "accent": "#d4af62", "door": "#12342d" },
   "cover": { "eyebrow": "Together with our families", "subtitle": "invite you to celebrate our wedding" },
-  "background": { "type": "video", "src": "assets/videos/background.mp4", "poster": "assets/images/hero.jpg", "dim": 0.45 },
-  "hero": { "eyebrow": "We are getting married", "image": "assets/images/hero.jpg" },
-  "music": { "src": "assets/audio/background.mp3" },
+  "background": { "type": "video", "src": "assets/background/background.mp4", "poster": "assets/background/background.jpg", "dim": 0.45 },
+  "hero": { "eyebrow": "We are getting married", "image": "assets/background/background.jpg" },
+  "music": { "src": "assets/audio/music.mp3" },
   "welcome": {
     "title": "Welcome",
     "text": "Come and share the day we begin our life together.",
@@ -326,15 +328,15 @@ body{background:transparent}
     { "type": "quote", "text": "ፍቅር ይታገሣል፥ ቸርነትንም ያደርጋል።", "by": "1ኛ ቆሮንቶስ 13:4" }
   ],
   "gallery": [
-    { "src": "assets/images/photo1.jpg", "caption": "The beginning" },
-    { "src": "assets/images/photo2.jpg", "caption": "Golden evening" },
-    { "src": "assets/images/photo3.jpg", "caption": "Together" },
-    { "src": "assets/images/photo4.jpg", "caption": "The promise" },
-    { "src": "assets/images/photo5.jpg", "caption": "Joy" },
-    { "src": "assets/images/photo6.jpg", "caption": "Forever" }
+    { "src": "assets/gallery/photo1.jpg", "caption": "The beginning" },
+    { "src": "assets/gallery/photo2.jpg", "caption": "Golden evening" },
+    { "src": "assets/gallery/photo3.jpg", "caption": "Together" },
+    { "src": "assets/gallery/photo4.jpg", "caption": "The promise" },
+    { "src": "assets/gallery/photo5.jpg", "caption": "Joy" },
+    { "src": "assets/gallery/photo6.jpg", "caption": "Forever" }
   ],
   "videos": [
-    { "src": "assets/videos/invitation.mp4", "poster": "assets/images/photo2.jpg", "caption": "A short message for you" }
+    { "src": "assets/videos/invitation.mp4", "poster": "assets/gallery/photo2.jpg", "caption": "A short message for you" }
   ],
   "event": {
     "title": "Wedding Celebration",
@@ -437,6 +439,24 @@ const Card = (() => {
     g.font = `400 36px ${BODY}`; g.fillText(info.brand, W / 2, 1980);
   }
 
+  /* Use the customer's own card picture (assets/card/card.jpg) if it exists. */
+  function picture(canvas, src) {
+    return new Promise(done => {
+      if (!src) return done(false);
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 3000 / Math.max(img.naturalWidth, img.naturalHeight));
+        canvas.width = Math.round(img.naturalWidth * k); canvas.height = Math.round(img.naturalHeight * k);
+        const g = canvas.getContext('2d');
+        g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height);
+        g.drawImage(img, 0, 0, canvas.width, canvas.height);
+        done(true);
+      };
+      img.onerror = () => done(false);
+      img.src = src;
+    });
+  }
+
   function save(blob, name) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
@@ -454,12 +474,13 @@ const Card = (() => {
     let length = 0;
     const add = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); length += b.length; };
     const obj = (n, ...body) => { offsets[n] = length; add(`${n} 0 obj\n`); body.forEach(add); add('\nendobj\n'); };
-    const content = 'q 360 0 0 504 0 0 cm /Im0 Do Q';
+    const ph = Math.round(360 * canvas.height / canvas.width);
+    const content = `q 360 0 0 ${ph} 0 0 cm /Im0 Do Q`;
     add('%PDF-1.4\n');
     obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
     obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-    obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 360 504] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
-    obj(4, `<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream');
+    obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 360 ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+    obj(4, `<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream');
     obj(5, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
     const xref = length;
     add('xref\n0 6\n0000000000 65535 f \n');
@@ -469,7 +490,7 @@ const Card = (() => {
   }
 
   return {
-    draw,
+    draw, picture,
     png: async (c, name) => save(await toBlob(c, 'image/png'), name + '.png'),
     pdf: async (c, name) => save(await pdfBlob(c), name + '.pdf'),
     save
@@ -603,7 +624,8 @@ function render(cfg, L) {
   set('pngBtn', L.png); set('pdfBtn', L.pdf);
   set('footNames', cfg.names); set('footThanks', cfg.thanks);
   set('brand', cfg.brand || 'ENKUVITE ዕንቁ ቫይት');
-  if (cfg.contact) $('.brand').append(` · ${cfg.contact}`);
+  if (cfg.contact) $('footer').append(el('p', { className: 'phone' },
+    el('a', { className: 'btn', href: 'tel:' + String(cfg.contact).replace(/[^\d+]/g, ''), textContent: '📞 ' + cfg.contact })));
 
   if (!hello.title && !hello.text) removeSection('welcome');
   if (!cfg.messages?.length) removeSection('story');
@@ -854,7 +876,7 @@ async function setupCard(cfg, f, theme, L) {
   canvas.setAttribute('aria-label', `${cfg.names}, ${ev.title}, ${f.date}, ${f.time}, ${ev.venue}`);
   const file = (cfg.fileName || 'invitation-card').replace(/[^\w-]/g, '-');
   try {
-    await Card.draw(canvas, {
+    if (!await Card.picture(canvas, safeUrl(cfg.card?.image))) await Card.draw(canvas, {
       eyebrow: cfg.cover?.eyebrow || '', names: cfg.names, title: ev.title || '', date: f.date, time: f.time,
       venue: ev.venue || '', address: ev.address || '', brand: cfg.brand || 'ENKUVITE ዕንቁ ቫይት'
     }, theme);
