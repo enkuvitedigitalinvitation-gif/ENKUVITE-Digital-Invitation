@@ -337,7 +337,7 @@ body{background:transparent}
   "card": { "image": "assets/card/card.jpg" },
   "theme": { "background": "#2b0911", "surface": "#47121f", "text": "#fff5ef", "muted": "#e8cac6", "accent": "#e9bd72", "door": "#7a1126" },
   "cover": { "eyebrow": "Together with our families", "subtitle": "invite you to celebrate our wedding" },
-  "background": { "type": "auto", "folder": "assets/whole-background", "animation": true, "dim": 0.35 },
+  "background": { "type": "auto", "folder": "assets/whole-background", "animation": true, "dim": 0.35, "position": "center" },
   "hero": { "eyebrow": "We are getting married", "image": "assets/gallery/photo1.jpg" },
   "music": { "src": "assets/audio/music.mp3" },
   "welcome": {
@@ -695,23 +695,31 @@ function setupBackground(cfg) {
   box.style.setProperty('--dim', b.dim ?? 0.35);
   const file = name => safeUrl(`${folder}/${name}`);
 
-  const photo = () => {
+  /* The photo is always loaded first, so it shows even if the video is empty, broken or slow. */
+  const photo = (names = ['site-photo.jpg', 'site-photo.jpeg', 'site-photo.png', 'site-photo.webp', 'site-photo.JPG']) => {
+    if (!names.length) return;
     const img = el('img', { alt: '' });
+    img.style.objectPosition = b.position || 'center';
     img.onload = () => box.prepend(img);
-    img.src = file('site-photo.jpg'); /* if missing, the plain colour stays */
+    img.onerror = () => photo(names.slice(1));
+    img.src = file(names[0]);
   };
   const video = () => {
-    const v = el('video', { muted: true, defaultMuted: true, loop: true, autoplay: true, playsInline: true });
+    const v = el('video', { muted: true, defaultMuted: true, loop: true, autoplay: true, playsInline: true, preload: 'auto' });
     v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-    v.onerror = () => { v.remove(); photo(); };
+    v.style.cssText = 'opacity:0;transition:opacity 1s;z-index:0';
+    let failed = false;
+    v.addEventListener('playing', () => { v.style.opacity = 1; }); /* visible only once it really plays */
+    v.onerror = () => { failed = true; v.remove(); };
     v.src = file('site-video.mp4');
-    box.prepend(v);
-    const play = () => v.play().catch(() => {});
+    box.append(v);
+    const play = () => { if (!failed) v.play().catch(() => {}); };
     play();
     document.addEventListener('click', play, { once: true });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) play(); });
   };
-  if (type === 'photo' || reducedMotion) photo(); else video();
+  photo();
+  if (type !== 'photo' && !reducedMotion) video();
 
   if (b.animation === false) return;
   const script = el('script', { src: file('site-animation.js') });
